@@ -35,7 +35,12 @@ if len(st.session_state.messages) == 1:
         "For tuition, ask about credits taken this semester (e.g. 18 credits)."
     )
 if not client.healthy():
-    st.error("The assistant backend is not reachable. Start it with: uvicorn assistant_api.main:create_app --factory")
+    st.error(
+        "The assistant is offline right now, so it cannot answer questions. "
+        "Please try again in a minute. For urgent questions, ask the Training Office (room I.101)."
+    )
+    with st.expander("For developers"):
+        st.code("uvicorn assistant_api.main:create_app --factory", language="bash")
 
 with st.sidebar:
     st.subheader("Try an example")
