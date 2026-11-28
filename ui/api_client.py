@@ -35,7 +35,11 @@ class AssistantClient:
         except httpx.TimeoutException:
             return ChatResult(ok=False, error="The assistant is taking too long. Please try again.")
         except httpx.HTTPError:
-            return ChatResult(ok=False, error="Cannot reach the assistant. Is the backend running?")
+            return ChatResult(
+                ok=False,
+                error="The assistant is offline right now (its backend server is not answering). "
+                "Please try again in a minute, or ask the Training Office (room I.101).",
+            )
         if r.status_code == 422:
             return ChatResult(ok=False, error="Please type a question (1–2000 characters).")
         if r.status_code == 429:
