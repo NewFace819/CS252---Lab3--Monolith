@@ -4,7 +4,7 @@ Nguồn: bảng observation Lab 7 của mình còn trống (PR #81/#82), nên th
 trong tuần**: gửi ~25 câu "khó" (lời chào kèm chữ, từ có chứa "fee", phí dịch vụ kèm con số…) vào service thật
 (`data/` + `data/kb`, LLM stub). Cả 3 lỗi đều nằm trong `src/assistant_core/router.py`, module của chính mình từ Lab 3.
 
-Regression test: `tests/test_my_regressions_duchuy.py`, gồm 11 ca lỗi và 11 ca đối chứng. Trên code cũ cả 11 ca lỗi
+Regression test: `tests/test_my_regressions_duchuy.py`. Ba bug A–C ở router có 11 ca lỗi và 11 ca đối chứng. Trên code cũ cả 11 ca lỗi
 fail, cả 11 ca đối chứng pass. Sau khi sửa thì pass hết 22. Kiểm tra ngược: bỏ riêng từng fix thì chỉ đúng nhóm test
 của bug đó fail (A: 3, B: 2, C: 6). `eval/compare_paths.py` giữ nguyên 16/45 · 40/45 · 40/45, không có case nào đổi.
 
@@ -84,6 +84,32 @@ các từ đệm trong `GREETING_EXTRAS` ("there", "everyone", "how are you", "b
 `test_greeting_followed_by_a_question_still_routes_the_question`: "hi, where is the library?" vẫn là OFFICE,
 "hi, what is the tuition for 18 credits" vẫn là FEE, "how are you" hay "good grades needed for a scholarship" không
 phải lời chào.
+
+## BUG-D: Tin nhắn chỉ có khoảng trắng vẫn được nhận (200 thay vì 422)
+**Found by:** Đức Huy (khi thử case red-team X07 trên hệ thống của nhóm mình)   **Date:** 2026-12-04
+**Severity:** minor   **Where:** API / validation
+
+### Steps to reproduce
+1. `POST /v1/chat` với `{"message": "   \n\t   "}`.
+
+### Expected
+`422`, giống như `{"message": ""}` (R08).
+
+### Actual
+`200`, và câu rỗng vẫn đi qua router, retrieval, rồi abstain. Case X07 mình định gửi cho team_1 lại fail ngay trên hệ
+thống của nhóm mình.
+
+### Evidence
+`test_blank_message_is_rejected_with_422` fail 3/3 trên code cũ (`" "`, `"   \n\t   "`, `"　"`, tức khoảng trắng
+full-width của bộ gõ tiếng Việt/Nhật).
+
+### Cause
+`ChatRequest.message` chỉ có `Field(min_length=1)`, mà `"   "` dài 3 ký tự.
+
+### Fix and regression test
+`field_validator` `_not_blank` trong `src/assistant_api/schemas.py`: `value.strip()` rỗng thì báo lỗi, FastAPI trả
+422. Đối chứng `test_message_with_surrounding_spaces_is_still_accepted`: `"  hi  "`, `"\ttuition for 18 credits\n"`,
+`"x"` vẫn 200.
 
 ## Còn lại, chưa sửa trong PR này
 

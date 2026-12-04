@@ -99,3 +99,29 @@ def test_greeting_with_extra_words_is_greeted(real_service, text):
 )
 def test_greeting_followed_by_a_question_still_routes_the_question(text, intent):
     assert route(text, OFFICES) is intent
+
+
+# ---- BUG-D: a message of only spaces/tabs/newlines passed min_length=1 and got 200 (found by my red-team case X07) --
+
+
+@pytest.fixture(scope="module")
+def api(real_service):
+    from fastapi.testclient import TestClient
+
+    from assistant_api.db import Repository, init_db, make_engine
+    from assistant_api.main import create_app
+
+    engine = make_engine("sqlite://")
+    init_db(engine)
+    settings = Settings(data_dir=DATA, kb_dir=DATA / "kb", llm_provider="stub")
+    return TestClient(create_app(settings, real_service, repo=Repository(engine, "t")))
+
+
+@pytest.mark.parametrize("blank", [" ", "   \n\t   ", "　"])  # 　 = full-width space (IME keyboards)
+def test_blank_message_is_rejected_with_422(api, blank):
+    assert api.post("/v1/chat", json={"message": blank}).status_code == 422
+
+
+@pytest.mark.parametrize("text", ["  hi  ", "\ttuition for 18 credits\n", "x"])
+def test_message_with_surrounding_spaces_is_still_accepted(api, text):
+    assert api.post("/v1/chat", json={"message": text}).status_code == 200
