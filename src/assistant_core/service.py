@@ -4,6 +4,7 @@ Owner: Hải (see issue).
 """
 
 import logging
+import re
 import time
 
 from assistant_core.config import Settings
@@ -106,6 +107,7 @@ class AssistantService:
             resp = self.rag.answer(text)
             if resp.path in ("llm", "retrieval"):
                 resp.answer = _with_deadline_text(resp.answer, text, self._cited_text(resp))
+                resp.answer = _with_credit_gap(resp.answer, text, self._cited_text(resp))
             return resp
         rule = self.handbook.search(text)
         if rule is None:
@@ -137,6 +139,19 @@ def _with_deadline_text(answer: str, text: str, rule_text: str) -> str:
         return answer
     deadline = add_working_days(start, days)
     return f"{answer} Deadline: {deadline:%A %Y-%m-%d} ({days} working days after {start:%Y-%m-%d})."
+
+
+def _with_credit_gap(answer: str, text: str, rule_text: str) -> str:
+    """Lab 8: if the question gives the student's credits and the cited rule requires 'at least N accumulated
+    credits', say how many are missing. Both numbers come from the question and the official text, not the model."""
+    need = re.search(r"at least (\d+) accumulated credits", rule_text)
+    have = re.search(r"\b(\d{1,3}) (?:accumulated )?credits\b", text.lower())
+    if need is None or have is None:
+        return answer
+    missing = int(need.group(1)) - int(have.group(1))
+    if missing <= 0:
+        return answer
+    return f"{answer} With {have.group(1)} credits you are {missing} credits short of {need.group(1)}."
 
 
 def build_service(settings: Settings) -> AssistantService:
