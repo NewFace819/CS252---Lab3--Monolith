@@ -38,6 +38,13 @@ if not client.healthy():
     st.error("The assistant backend is not reachable. Start it with: uvicorn assistant_api.main:create_app --factory")
 
 with st.sidebar:
+    # Lab 8 (Lab 7 usability obs 3): testers looked for a way to start over without reloading the tab.
+    if st.button("🗑️ New chat", key="new_chat", use_container_width=True, help="Clear this conversation"):
+        st.session_state.messages = [{"role": "assistant", "content": WELCOME}]
+        st.session_state.session_id = uuid.uuid4().hex[:12]
+        st.session_state.rated = set()
+        st.session_state.pop("pending", None)
+        st.rerun()
     st.subheader("Try an example")
     for ex in EXAMPLES:
         if st.button(ex, use_container_width=True):
@@ -85,6 +92,7 @@ if question:
     if problem:
         st.warning(problem)
     else:
+        question = question.strip()
         st.session_state.messages.append({"role": "user", "content": question})
         with st.spinner("Thinking…"):
             result = client.ask(question, st.session_state.session_id)
