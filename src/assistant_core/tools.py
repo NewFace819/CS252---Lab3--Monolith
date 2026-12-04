@@ -11,6 +11,8 @@ from pydantic import BaseModel, Field, ValidationError
 
 from assistant_core.errors import InvalidRequest
 
+_MAX_DIGITS = 9
+_TOO_LARGE = 10**9  # any count above this is rejected later by tuition() with a clear message
 _PUNCTUATION = str.maketrans({c: " " for c in "?!,;:"})
 _ISO_DATE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 _WORKING_DAYS = re.compile(r"within (\d+) working days?", re.IGNORECASE)
@@ -21,17 +23,20 @@ def parse_credits(text: str) -> tuple[int, int]:
 
     Raises InvalidRequest("How many credits?") if no credit count is found.
     """
+    if not isinstance(text, str):  # Lab 8 H1: None or a number used to escape as AttributeError
+        raise InvalidRequest("How many credits?")
     words = text.lower().translate(_PUNCTUATION).split()
     credits: int | None = None
     retake = 0
     for i, word in enumerate(words):
-        if not word.isdigit():
+        if not word.isdecimal():  # isdigit() is also True for '²', and int('²') raises ValueError
             continue
+        number = int(word) if len(word) <= _MAX_DIGITS else _TOO_LARGE  # int() fails above 4300 digits
         next_word = words[i + 1] if i + 1 < len(words) else ""
         if next_word.startswith("retake"):
-            retake = int(word)
+            retake = number
         elif credits is None:
-            credits = int(word)
+            credits = number
     if credits is None:
         raise InvalidRequest("How many credits?")
     return credits, retake
