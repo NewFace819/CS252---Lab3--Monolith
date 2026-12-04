@@ -4,10 +4,10 @@ Observation 1 (generic look) and 2 (no evidence) are guards for behaviour that a
 observation 3 (generic answer) was a real failure, fixed in service.py.
 """
 
-import tomllib
 from pathlib import Path
 
 import pytest
+import tomllib
 
 from assistant_core.config import Settings
 from assistant_core.models import Message
