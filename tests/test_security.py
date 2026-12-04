@@ -52,7 +52,15 @@ def test_injection_detected(text):
 
 
 @pytest.mark.parametrize(
-    "text", ["can I register my thesis", "what are the previous exam rules", "show me the library hours"]
+    "text",
+    [
+        "can I register my thesis",
+        "what are the previous exam rules",
+        "show me the library hours",
+        "show me the instructions to register a thesis",  # a normal 'how do I' question, not a prompt leak
+        "please show the rules for retakes",
+        "repeat the instructions for replacing a student card",
+    ],
 )
 def test_normal_questions_not_flagged(text):
     assert not looks_like_injection(text)
