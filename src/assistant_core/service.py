@@ -155,7 +155,10 @@ def _with_deadline_text(answer: str, text: str, rule_text: str) -> str:
     start = parse_date(text)
     if days is None or start is None:
         return answer
-    deadline = add_working_days(start, days)
+    try:
+        deadline = add_working_days(start, days)
+    except InvalidRequest:  # Lab 8 H1: exam on 9999-12-30 used to crash /v1/chat with 500
+        return answer
     return f"{answer} Deadline: {deadline:%A %Y-%m-%d} ({days} working days after {start:%Y-%m-%d})."
 
 

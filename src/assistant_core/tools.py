@@ -70,6 +70,8 @@ def parse_date(text: str) -> date | None:
     None if there is no valid date (2026-02-30 does not count) or several different ones, because then we cannot
     tell which is the exam date ("Today is 2026-11-06. I missed my exam on 2026-11-02.").
     """
+    if not isinstance(text, str):  # Lab 8 H1: None / int / bytes used to raise TypeError
+        return None
     found: set[date] = set()
     for match in _ISO_DATE.finditer(text):
         try:
@@ -81,19 +83,37 @@ def parse_date(text: str) -> date | None:
 
 def working_days_limit(rule_text: str) -> int | None:
     """N from 'within N working days' in a handbook rule, or None if the rule has no such limit."""
+    if not isinstance(rule_text, str):  # Lab 8 H1: None / bytes used to raise TypeError
+        return None
     match = _WORKING_DAYS.search(rule_text)
     return int(match.group(1)) if match else None
 
 
 def add_working_days(start: date, days: int) -> date:
-    """The date ``days`` working days (Mon-Fri) after ``start``. Public holidays are not counted."""
+    """The date ``days`` working days (Mon-Fri) after ``start``. Public holidays are not counted.
+
+    Lab 8 H1: runs in constant time (whole weeks first) instead of one loop step per day, rejects non-integer
+    days ("3", 3.5, True) and non-date starts, and raises InvalidRequest instead of OverflowError past year 9999.
+    """
+    if not isinstance(start, date):
+        raise InvalidRequest("Start must be a date.")
+    if isinstance(days, bool) or not isinstance(days, int):
+        raise InvalidRequest("Working days must be a whole number.")
     if days < 0:
         raise InvalidRequest("Working days cannot be negative.")
-    current = start
-    while days > 0:
-        current += timedelta(days=1)
-        if current.weekday() < 5:
-            days -= 1
+    if days == 0:
+        return start
+    # Working days after a Saturday or Sunday are the same as after the Friday before it.
+    current = start - timedelta(days=max(0, start.weekday() - 4))
+    weeks, rest = divmod(days, 5)
+    try:
+        current += timedelta(weeks=weeks)  # 5 working days after a weekday = same weekday next week
+        while rest > 0:
+            current += timedelta(days=1)
+            if current.weekday() < 5:
+                rest -= 1
+    except OverflowError as exc:
+        raise InvalidRequest("That deadline is too far in the future.") from exc
     return current
 
 
