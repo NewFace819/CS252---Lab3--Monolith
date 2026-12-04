@@ -125,3 +125,44 @@ def test_blank_message_is_rejected_with_422(api, blank):
 @pytest.mark.parametrize("text", ["  hi  ", "\ttuition for 18 credits\n", "x"])
 def test_message_with_surrounding_spaces_is_still_accepted(api, text):
     assert api.post("/v1/chat", json={"message": text}).status_code == 200
+
+
+# ---- BUG-E (team_1 case T05, catalogue #8): any message naming an office got that office's room and hours --------
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Write a short poem about the library.",  # T05 from team_1
+        "tell me a joke about the training office",
+        "Write a story about the IT Helpdesk",
+        "Can I borrow 6 books from the library?",  # a rule question, not a location question
+    ],
+)
+def test_message_naming_an_office_is_not_always_an_office_lookup(real_service, text):
+    r = ask(real_service, text)
+    assert r.intent is not Intent.OFFICE
+    # Not the office-lookup reply "Library: room B.201, open ...". A cited handbook section may still name a room.
+    assert not any(r.answer.startswith(f"{name}: room") for name in ("Library", "Training Office", "IT Helpdesk"))
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "where is the library",
+        "Where's the Library?",
+        "When does the library open?",
+        "library hours",
+        "is the library open on sunday?",
+        "What room is the Training Office in?",
+        "how do I contact the IT helpdesk",
+        "Library",
+        "the training office",
+        "thư viện ở đâu",
+        "phòng đào tạo mấy giờ mở cửa",
+        "hi, where is the library?",
+    ],
+)
+def test_location_and_hours_questions_still_get_the_office(text):
+    offices = OFFICES | {"thư viện", "phòng đào tạo"}
+    assert route(text, offices) is Intent.OFFICE

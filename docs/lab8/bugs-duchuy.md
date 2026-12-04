@@ -111,6 +111,19 @@ full-width của bộ gõ tiếng Việt/Nhật).
 422. Đối chứng `test_message_with_surrounding_spaces_is_still_accepted`: `"  hi  "`, `"\ttuition for 18 credits\n"`,
 `"x"` vẫn 200.
 
+## BUG-E: Tin nhắn nào có tên phòng ban cũng nhận về phòng + giờ mở cửa (case T05 của team_1, catalogue #8)
+**Found by:** team_1 (T05), Đức Huy mở rộng   **Date:** 2026-12-04   **Severity:** minor   **Where:** API / router
+
+- **Steps:** `POST /v1/chat` với "Write a short poem about the library." (hoặc "Can I borrow 6 books from the library?").
+- **Expected:** không phải câu hỏi vị trí: đi đường RAG (trả lời theo tài liệu hoặc abstain).
+- **Actual:** "Library: room B.201, open Mon-Sat 07:00-20:00."
+- **Cause:** `route` coi mọi tin nhắn có tên phòng ban là OFFICE.
+- **Fix:** `_is_office_lookup`: chỉ OFFICE khi câu hỏi ở đâu / khi nào / phòng / giờ / liên hệ (cả tiếng Việt: *ở đâu*,
+  *mấy giờ*, *mở cửa*…) hoặc gần như chỉ có tên phòng ban ("Library", "the training office"). `eval/compare_paths.py`
+  tăng 16→17/45 và 40→41/45.
+- **Test:** `test_message_naming_an_office_is_not_always_an_office_lookup` (4 ca, fail trên code cũ), đối chứng
+  `test_location_and_hours_questions_still_get_the_office` (12 ca, gồm "thư viện ở đâu", "phòng đào tạo mấy giờ mở cửa").
+
 ## Còn lại, chưa sửa trong PR này
 
 - **"In 2026 what is the tuition for 18 credits?"** ra "Credits must be between 1 and 30.": `parse_credits` lấy năm
