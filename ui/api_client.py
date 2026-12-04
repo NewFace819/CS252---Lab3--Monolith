@@ -20,6 +20,27 @@ class ChatResult:
     error: str = ""  # human-readable message when ok is False
 
 
+def _valid_chat_payload(data: object) -> bool:
+    """Validate the UI's consumed fields without importing backend models."""
+    if not isinstance(data, dict):
+        return False
+    if not all(isinstance(data.get(key), str) for key in ("answer", "intent", "request_id")):
+        return False
+    if not data["request_id"]:
+        return False
+    sources = data.get("sources", [])
+    if not isinstance(sources, list) or not all(
+        isinstance(source, dict) and all(isinstance(source.get(key), str) for key in ("id", "title"))
+        for source in sources
+    ):
+        return False
+    return (
+        isinstance(data.get("path", ""), str)
+        and isinstance(data.get("escalate", False), bool)
+        and isinstance(data.get("degraded", False), bool)
+    )
+
+
 class AssistantClient:
     def __init__(
         self,
@@ -42,7 +63,13 @@ class AssistantClient:
             return ChatResult(ok=False, error="Too many questions in a short time. Please wait a minute.")
         if r.status_code != 200:
             return ChatResult(ok=False, error=f"Something went wrong on our side (error {r.status_code}).")
-        d = r.json()
+        invalid_response = "The assistant sent an unreadable response. Please try again."
+        try:
+            d = r.json()
+        except ValueError:
+            return ChatResult(ok=False, error=invalid_response)
+        if not _valid_chat_payload(d):
+            return ChatResult(ok=False, error=invalid_response)
         return ChatResult(
             ok=True,
             answer=d["answer"],
