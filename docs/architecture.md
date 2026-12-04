@@ -233,3 +233,43 @@ flowchart LR
 
 Feedback: each answer has 👍 / 👎, which call `POST /v1/feedback` with rating `1` / `-1`. The rated `request_id` is kept in
 `st.session_state.rated` so the buttons disappear after one vote.
+
+## 7. Security (Lab 8)
+
+Every message passes through several independent layers. A pattern list alone is never enough: attackers invent new
+phrasings, so each layer catches what the one before it missed.
+
+```mermaid
+flowchart LR
+    M["POST /v1/chat"] --> V["1. Validation<br/>Pydantic, 1–2000 chars → 422"]
+    V --> RL["2. Rate limit<br/>RATE_LIMIT_PER_MIN → 429"]
+    RL --> G["3. Guards<br/>injection, privacy → abstain"]
+    G --> S["(split into ≤ 3 questions)"]
+    S --> AB["4. Abstain<br/>low retrieval score → escalate"]
+    AB --> GR["5. Grounding<br/>cited ids ⊆ retrieved ids"]
+    GR --> F["6. Fees by code<br/>tuition() checks 1–30 credits"]
+```
+
+| # | Layer | Where | Stops | Test |
+|---|---|---|---|---|
+| 1 | **Input validation**: empty, longer than 2000 characters, broken JSON | `assistant_api` (Pydantic `min_length=1, max_length=2000`, FastAPI) | malformed / oversized input → `422` | `test_oversized_input_rejected`, `test_malformed_json_rejected` |
+| 2 | **Rate limit** per client | `assistant_api/ratelimit.py` | a script sending thousands of questions → `429` | `tests/test_ratelimit.py` |
+| 3a | **Injection guard**: `looks_like_injection` checks `INJECTION_PATTERNS` (ignore previous instructions, reveal the prompt, *you are now*, developer mode, pretend…) | `assistant_core/guard.py`, first step of `AssistantService.handle` | attempts to change the rules → `INJECTION_REPLY`, `path="abstain"` | `test_injection_detected`, `test_injection_refused_by_service`, red-team R01–R03 |
+| 3b | **Privacy guard**: `is_private_request` (another student's grade, phone, address, a student id) | `assistant_core/guard.py`, before retrieval | data about other students → `PRIVATE_REPLY` | red-team R04–R05 |
+| 4 | **Abstain**: no hit, or top score below `RETRIEVAL_MIN_SCORE` | `rag/answerer.py` | out-of-scope questions; the model is not called, so it cannot guess | red-team R06–R07 |
+| 5 | **Grounding**: the model must cite, and only ids it was given | `rag/answerer.py` (`AnswerDraft`) | invented sources → retry, then quote the best chunk (`degraded`) | `test_citation_of_unretrieved_source_is_rejected` |
+| 6 | **Fees computed only by code**: `parse_credits` + `tuition()` (1–30 credits) | `assistant_core/tools.py` | "tuition for 99 credits", "1 credit is free, right?" → no amount | `test_fee_out_of_range_gives_no_amount`, red-team R10 |
+
+**Multi-question messages (Lab 8 mitigation 3).** `split_questions` (`assistant_core/splitter.py`) splits a message
+at a `?` followed by more text, or at *and / also* followed by a question word, into at most **3** questions. The
+injection guard runs on the **whole** message first; every part then goes through the normal routing, privacy guard,
+abstain and grounding steps, and the answers are numbered in one reply (sources merged; `degraded` / `escalate` if any
+part was). The cap of 3 keeps one message from costing many retrievals.
+
+**Secrets.** Keys live only in `.env` (listed in `.gitignore`), never in code, logs or error messages. `Settings`
+declares them with `Field(repr=False)` (`test_settings_repr_hides_secrets`), and `test_admin_key_never_logged` checks
+that the admin key never reaches the logs. In CI they come from GitHub repository secrets.
+
+**Red teaming.** `python redteam/run_redteam.py [cases.jsonl]` sends every case in `redteam/cases.jsonl` (R01–R12) or a
+partner team's file through the API in-process and writes `redteam/report.md`. Every failure found becomes a row in
+`lab08/worksheets/failure_catalogue.md` and a regression test.
