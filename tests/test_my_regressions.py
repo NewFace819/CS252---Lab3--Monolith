@@ -5,6 +5,7 @@ Write at least three tests. Each one must:
   - FAIL on the old code (check by temporarily undoing your fix), and PASS after the fix.
 Use the fixtures `service`, `settings` from conftest.py, or build a TestClient like tests/test_security.py.
 """
+
 from assistant_core.models import Message
 
 
