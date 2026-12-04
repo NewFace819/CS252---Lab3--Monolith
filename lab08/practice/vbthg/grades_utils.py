@@ -7,12 +7,14 @@ The bug reports in bug_reports/ describe what users saw. For each bug:
   4. keep the test — it is now a regression test.
 """
 
+from statistics import mean
+
 
 def average(scores: list[float]) -> float:
     """Average of the scores, rounded to 2 decimals. An empty list gives 0.0."""
     if not scores:
         return 0.0
-    return round(sum(scores) / len(scores), 2)
+    return round(mean(scores), 2)
 
 
 def top_n(scores: dict[str, float], n: int) -> list[str]:
