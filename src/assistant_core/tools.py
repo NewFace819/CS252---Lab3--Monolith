@@ -51,6 +51,8 @@ def tuition(credits: int, retake: int, rate: int, retake_multiplier: float, max_
         raise InvalidRequest(f"Credits must be between 1 and {max_credits}.")
     if retake < 0:
         raise InvalidRequest("Retake credits cannot be negative.")
+    if retake > max_credits:  # Lab 8: a huge retake count (or parse_credits' too-large marker) must not become a quote
+        raise InvalidRequest(f"Retake credits must be between 0 and {max_credits}.")
     return int(credits * rate + retake * rate * retake_multiplier)
 
 

@@ -60,3 +60,15 @@ def test_negative_number_is_not_read_as_positive():
 
 def test_normal_case_still_works():
     assert parse_credits("tuition for 18 credits and 2 retake") == (18, 2)
+
+
+@pytest.mark.parametrize("retake", ["99999999999", "5000", "31"])
+def test_huge_retake_count_is_rejected_not_quoted(retake):
+    """Review by Thông on PR #93: an oversized retake count went straight into the price (675 trillion VND)."""
+    credits, n = parse_credits(f"tuition for 18 credits and {retake} retake")
+    with pytest.raises(InvalidRequest, match="Retake credits must be between 0 and 30"):
+        tuition(credits, n, RATE, MULT, MAX)
+
+
+def test_retake_at_the_limit_is_still_quoted():
+    assert tuition(18, 30, RATE, MULT, MAX) == int(18 * RATE + 30 * RATE * MULT)
