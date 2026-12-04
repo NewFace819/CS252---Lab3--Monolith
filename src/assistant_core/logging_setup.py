@@ -5,6 +5,7 @@ Owner: Thông (issue #2). Callers must use operational messages, not user text o
 
 import json
 import logging
+import math
 
 from assistant_core.errors import ConfigError
 
@@ -16,9 +17,11 @@ class JsonFormatter(logging.Formatter):
         data = {"level": record.levelname, "logger": record.name, "msg": record.getMessage()}
         # Only known operational fields cross the logging boundary. Do not dump
         # record.__dict__, settings, arbitrary extras or exception details.
-        for key in ("intent", "latency_ms", "session", "degraded"):
-            if hasattr(record, key):
-                data[key] = getattr(record, key)
+        extra_types = {"intent": str, "latency_ms": (int, float), "session": str, "degraded": bool}
+        for key, expected_type in extra_types.items():
+            value = getattr(record, key, None)
+            if isinstance(value, expected_type) and not (isinstance(value, float) and not math.isfinite(value)):
+                data[key] = value
         return json.dumps(data, ensure_ascii=False)
 
 

@@ -112,3 +112,23 @@ cd lab07/practice/<tên> && pytest -q test_hello_streamlit.py   # warm-up U1–U
 ```
 
 Phân công và checklist nộp bài: [docs/lab7/README.md](docs/lab7/README.md).
+
+
+## Lab 8 — Testing, Debugging & Red Teaming
+
+Thêm lớp bảo vệ trước khi định tuyến: `src/assistant_core/guard.py` (`looks_like_injection`, chạy đầu tiên trong
+`AssistantService.handle`) và tách tin nhắn hỏi nhiều ý (`src/assistant_core/splitter.py`, tối đa 3 câu). Các lớp bảo
+mật theo thứ tự: [docs/architecture.md §7](docs/architecture.md#7-security-lab-8).
+
+```bash
+pytest -q                                              # toàn bộ test, gồm tests/test_security.py
+python redteam/run_redteam.py                          # 12 case R01–R12 → redteam/report.md (chạy ở thư mục gốc)
+python redteam/run_redteam.py redteam/cases_from_team_1.jsonl   # case nhóm đối tác viết cho mình
+cd lab08/practice/<tên> && pytest -q                   # warm-up: 3 bug cài sẵn → 7 passed
+```
+
+- Regression test từ lỗi thật: `tests/test_my_regressions_<tên>.py`; bug report: `docs/lab8/bugs-<tên>.md`.
+- Catalogue lỗi và biên bản red-team: `lab08/worksheets/failure_catalogue.md`, `lab08/worksheets/redteam_exchange.md`.
+- Không commit `.env`, `*.db` hay API key.
+
+Phân công và checklist nộp bài: [docs/lab8/README.md](docs/lab8/README.md).
