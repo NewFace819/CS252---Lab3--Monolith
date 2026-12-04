@@ -48,10 +48,20 @@ fix is assigned to Hoang Anh; retake word-number handling belongs to Thong.
 - [x] Mitigation 2: known T04 failure reproduced/fixed; 18 regression checks pass.
 - [ ] Bonus and full incoming-suite verification remain pending as listed above.
 
-Both branches are local preparation only. No upload, PR or partner communication
-has been made for this work. Publication requires Gia Huy's explicit authorization.
+Gia Huy authorised publication of both prepared branches on 2026-12-04.
+No partner communication has been made for this work.
 
 Final local validation on the homework branch: **351 passed** in the full suite;
 the Mitigation 2 Python files pass Ruff check/format, as did the seven prep files.
 Global seeded-file limitations
 remain as described above. No network requests to a partner assistant were made.
+
+## Publication integration check (2026-12-04)
+
+Integrated starter `681e8f7`, preserving its shared G1 exactly as required by #85,
+and retaining both authors' outgoing cases and AI logs. Earlier G1 and lint results
+above describe the pre-integration snapshot. The shared G1 does not reliably match
+the multiline role-reassignment variant; H2 now states this limitation explicitly.
+After integration: core 326 passed; homework 354 passed; full-repository Ruff check
+and format passed; built-in redteam 12/12. The starter's scoped practice exclusion
+resolves the previously documented global lint limitation.
