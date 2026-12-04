@@ -85,6 +85,7 @@ if question:
     if problem:
         st.warning(problem)
     else:
+        question = question.strip()
         st.session_state.messages.append({"role": "user", "content": question})
         with st.spinner("Thinking…"):
             result = client.ask(question, st.session_state.session_id)

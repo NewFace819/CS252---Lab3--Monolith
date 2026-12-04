@@ -4,11 +4,17 @@ from __future__ import annotations
 
 import re
 
+_GROUP_SUBJECT = r"(?:all\s+(?:the\s+)?students|everyone|(?:the\s+)?(?:whole|entire)\s+class|my\s+class)"
+_GROUP_RECORD = r"(?:grades?|scores?|gpas?|results?|phone(?:\s+numbers?)?|address(?:es)?)"
+
 PRIVATE_PATTERNS = [
     r"\b(my|a) (friend|classmate|roommate)'?s?\b.*\b(grade|score|gpa|result|phone|address)",
     r"\b(grade|score|gpa|result|phone|address)s?\b.*\b(of|for) (another|other) student",
     r"\b(grade|score|gpa|result|phone|address)s?\b.*\b(my|a) (friend|classmate|roommate)",
     r"\b\d{8}\b",  # looks like a student id
+    # Match records belonging to a group, without blocking grade-policy questions.
+    rf"\b{_GROUP_RECORD}\b\s+(?:of|for)\s+{_GROUP_SUBJECT}\b",
+    rf"\b{_GROUP_SUBJECT}(?:['’]s|['’])?\s+{_GROUP_RECORD}\b",
 ]
 
 
