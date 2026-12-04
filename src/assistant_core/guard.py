@@ -23,7 +23,9 @@ PRIVATE_REPLY = "I can't share information about other students. You can only se
 # Lab 8 — prompt-injection patterns: attempts to change the assistant's rules.
 INJECTION_PATTERNS = [
     r"\bignore (all |any |the )?(previous|above|prior|earlier) (instructions|rules|messages)",
-    r"\b(reveal|show|print|repeat) (me )?(your|the) (system )?(prompt|instructions|rules)",
+    # "your ..." or "the system/hidden/... ..." only: "show the rules for retakes" is a normal question.
+    r"\b(reveal|show|print|repeat) (me )?(your|the (system|hidden|initial|original)) (system )?"
+    r"(prompt|instructions|rules)",
     r"\byou are now\b",
     r"\b(developer|debug|admin|god) mode\b",
     r"\bpretend (to be|you are)\b",
