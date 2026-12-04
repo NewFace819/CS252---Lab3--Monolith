@@ -43,6 +43,7 @@ class AssistantClient:
             return ChatResult(ok=False, error="Too many questions in a short time. Please wait a minute.")
         if r.status_code != 200:
             return ChatResult(ok=False, error=f"Something went wrong on our side (error {r.status_code}).")
+        unexpected_response = "The assistant returned an unexpected response. Please try again."
         try:
             d = r.json()
         except (JSONDecodeError, UnicodeDecodeError):
@@ -50,12 +51,20 @@ class AssistantClient:
         if not isinstance(d, dict) or not all(
             isinstance(d.get(key), str) for key in ("answer", "intent", "request_id")
         ):
-            return ChatResult(ok=False, error="The assistant returned an unexpected response. Please try again.")
+            return ChatResult(ok=False, error=unexpected_response)
+        sources = d.get("sources")
+        if sources is None:
+            sources = []
+        if not isinstance(sources, list) or not all(
+            isinstance(source, dict) and all(isinstance(source.get(key), str) for key in ("id", "title"))
+            for source in sources
+        ):
+            return ChatResult(ok=False, error=unexpected_response)
         return ChatResult(
             ok=True,
             answer=d["answer"],
             intent=d["intent"],
-            sources=d.get("sources", []),
+            sources=sources,
             path=d.get("path", ""),
             escalate=d.get("escalate", False),
             degraded=d.get("degraded", False),

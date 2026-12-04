@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import httpx
+import pytest
 from streamlit.testing.v1 import AppTest
 
 from assistant_core.tools import parse_credits
@@ -24,8 +25,18 @@ def test_chat_sends_the_same_trimmed_text_it_validates(monkeypatch):
     assert submitted == ["Where is the library?"]
 
 
-def test_non_json_chat_response_becomes_a_friendly_error():
-    transport = httpx.MockTransport(lambda _: httpx.Response(200, text="<html>Maintenance</html>"))
+@pytest.mark.parametrize(
+    "response",
+    [
+        httpx.Response(200, text="<html>Maintenance</html>"),
+        httpx.Response(
+            200, json={"answer": "Library", "intent": "office", "request_id": "a", "sources": [{"id": "S1"}]}
+        ),
+    ],
+    ids=["maintenance-page", "missing-source-title"],
+)
+def test_invalid_chat_response_becomes_a_friendly_error(response):
+    transport = httpx.MockTransport(lambda _: response)
     result = AssistantClient("http://api.test", transport=transport).ask("Where is the library?", "session-1")
 
     assert not result.ok
