@@ -45,7 +45,7 @@ The three tests in `tests/test_my_regressions_giahuy.py` first ran on `c33e9c1`:
 The code never imports backend models into the UI and does not echo bad responses in errors.
 The source error uses a generic retry message, not an assertion about why the server failed.
 
-Fix commit: [4d02029](https://github.com/NewFace819/CS252---Lab3--Monolith/commit/4d020292f128bfad848cc0a1567866f5b476d371).
+Local fix commit: `4d020292f128bfad848cc0a1567866f5b476d371` (not pushed).
 Re-run: `python -m pytest -q tests/test_my_regressions_giahuy.py`.
 
 These client mitigations are Part E. They are not presented as Mitigation 2 or a

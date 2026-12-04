@@ -27,7 +27,14 @@ def validate_input(text: str) -> str | None:
 
 
 def format_sources(sources: list[dict]) -> str:
-    """'Sources: H26#5.3 — 5.3 Thesis registration' or '' if none."""
+    """Format valid sources; reject invalid containers/entries instead of hiding them."""
+    if not isinstance(sources, list):
+        raise TypeError("sources must be a list")
+    if not all(
+        isinstance(source, dict) and all(isinstance(source.get(key), str) for key in ("id", "title"))
+        for source in sources
+    ):
+        raise ValueError("Each source needs a string id and title")
     if not sources:
         return ""
     return "Sources: " + "; ".join(f"{s['id']} — {s['title']}" for s in sources)

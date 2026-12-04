@@ -37,3 +37,18 @@ After #88 and teammates' fixes merge, rerun full checks and resolve integration 
 
 No partner report, debrief or mitigation success is assumed. The shared multi-intent
 fix is assigned to Hoang Anh; retake word-number handling belongs to Thong.
+
+## Homework prepared locally
+
+- [x] H1: ten edge-case tests for the Lab 7 AI-assisted `format_sources`; before
+  validation 3 passed / 7 failed; after validation 10 passed. See `h1-giahuy.md`.
+- [x] H2: two-sentence reflection draft with pytest/OWASP reading links, pending
+  Gia Huy's personal review.
+- [ ] Mitigation 2 and bonus remain pending an actual team_1 report as listed above.
+
+Both branches are local preparation only. No upload, PR or partner communication
+has been made for this work. Publication requires Gia Huy's explicit authorization.
+
+Final local validation on the homework branch: **333 passed** in the full suite;
+all seven changed Python files pass Ruff check/format. Global seeded-file limitations
+remain as described above. No network requests to a partner assistant were made.
