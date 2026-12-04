@@ -19,6 +19,19 @@ def test_letter():
 
 
 # ---- your regression tests (one per bug report) -----------------------------
-# def test_bug1_average_empty(): ...
-# def test_bug2_top_n_returns_n(): ...
-# def test_bug3_add_grade_new_book_each_time(): ...
+def test_bug1_average_empty():
+    """BUG-1: an empty course crashed the report page with ZeroDivisionError."""
+    assert average([]) == 0.0
+
+
+def test_bug2_top_n_returns_n():
+    """BUG-2: top_n(scores, 3) returned 2 names and top_n(scores, 1) returned none."""
+    scores = {f"S{i:02d}": i for i in range(10)}
+    assert len(top_n(scores, 3)) == 3
+    assert top_n(scores, 1) == ["S09"]
+
+
+def test_bug3_add_grade_new_book_each_time():
+    """BUG-3: grades of class A leaked into class B through a shared default dict."""
+    add_grade("An", 8.0)
+    assert add_grade("Binh", 6.0) == {"Binh": [6.0]}
