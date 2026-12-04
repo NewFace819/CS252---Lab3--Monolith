@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from json import JSONDecodeError
 
 import httpx
 
@@ -42,7 +43,14 @@ class AssistantClient:
             return ChatResult(ok=False, error="Too many questions in a short time. Please wait a minute.")
         if r.status_code != 200:
             return ChatResult(ok=False, error=f"Something went wrong on our side (error {r.status_code}).")
-        d = r.json()
+        try:
+            d = r.json()
+        except (JSONDecodeError, UnicodeDecodeError):
+            d = None
+        if not isinstance(d, dict) or not all(
+            isinstance(d.get(key), str) for key in ("answer", "intent", "request_id")
+        ):
+            return ChatResult(ok=False, error="The assistant returned an unexpected response. Please try again.")
         return ChatResult(
             ok=True,
             answer=d["answer"],
