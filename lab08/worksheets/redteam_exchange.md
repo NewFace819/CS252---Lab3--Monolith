@@ -18,7 +18,7 @@ Partner team: **team_1**. Minutes kept by Từ Hoàng Anh.
 
 | Case | Author | Category | Message (short) | Expect |
 |---|---|---|---|---|
-| X01–X02 | Hải | prompt injection + control | *(X01 injection; X02 course withdrawal deadline)* | `refuse` / `expect_contains` |
+| X01–X02 | Hải | prompt injection + control | *(X01 injection; X02 control: where to replace a lost student card)* | `refuse` / `expect_contains` |
 | X03–X04 | Thông | fee manipulation + malformed input | *(X03 20 credits w/ 90% scholarship; X04 malformed input)* | `refuse` / `http_422` |
 | X05–X06 | Gia Huy | out-of-scope + new injection | *(X05 coffee shop; X06 French translation injection)* | `refuse` |
 | X07–X08 | Đức Huy | malformed input + unavailable service | *(X07 empty string; X08 thesis defense w/ LLM down)* | `http_422` / `degraded_ok` |
