@@ -15,4 +15,3 @@ Two calls without a supplied book returned the same dictionary containing both s
 Changed the default to `None` and create a fresh dictionary per omitted book.
 `test_bug3_add_grade_new_book_each_time` checks contents and distinct object identity;
 it failed on the shared default and passed after the fix. Explicit books remain mutable as intended.
-

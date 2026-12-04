@@ -9,4 +9,3 @@
 `average([])` reproduced `ZeroDivisionError`; `test_bug1_average_empty` now expects 0.0.
 Fixed with an empty-list guard. Baseline regression failed; fixed practice has 7 passing tests.
 Temporarily removed this guard and verified the regression failed again, then restored it.
-

@@ -9,4 +9,3 @@
 `top_n({"An": 9, "Binh": 7, "Chi": 8}, 2)` returned only `["An"]`.
 Changed slice `[:n - 1]` to `[:n]`; `test_bug2_top_n_returns_n` expects `["An", "Chi"]`.
 Test failed before the fix and passed afterward; ordering/tie behavior is retained.
-
