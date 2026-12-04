@@ -11,6 +11,8 @@ from pydantic import BaseModel, Field, ValidationError
 
 from assistant_core.errors import InvalidRequest
 
+_MAX_DIGITS = 9
+_TOO_LARGE = 10**9  # Larger counts are rejected by tuition() before it calculates a quote.
 _PUNCTUATION = str.maketrans({c: " " for c in "?!,;:"})
 _ISO_DATE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 _WORKING_DAYS = re.compile(r"within (\d+) working days?", re.IGNORECASE)
@@ -25,6 +27,8 @@ def parse_credits(text: str) -> tuple[int, int]:
 
     Raises InvalidRequest("How many credits?") if no credit count is found.
     """
+    if not isinstance(text, str):
+        raise InvalidRequest("How many credits?")
     words = text.lower().translate(_PUNCTUATION).split()
     credits: int | None = None
     retake = 0
@@ -32,7 +36,7 @@ def parse_credits(text: str) -> tuple[int, int]:
         next_word = words[i + 1] if i + 1 < len(words) else ""
         is_retake = next_word.startswith("retake")
         if word.isdecimal():
-            count = int(word)
+            count = int(word) if len(word) <= _MAX_DIGITS else _TOO_LARGE
         elif word in _CREDIT_NUMBER_WORDS and (is_retake or next_word in ("credit", "credits")):
             count = _CREDIT_NUMBER_WORDS[word]
         else:
@@ -49,12 +53,14 @@ def parse_credits(text: str) -> tuple[int, int]:
 def tuition(credits: int, retake: int, rate: int, retake_multiplier: float, max_credits: int) -> int:
     """credits * rate + retake * rate * retake_multiplier.
 
-    Raises InvalidRequest if credits is not in 1..max_credits.
+    Raises InvalidRequest unless credits is in 1..max_credits and retake in 0..max_credits.
     """
     if not 1 <= credits <= max_credits:
         raise InvalidRequest(f"Credits must be between 1 and {max_credits}.")
     if retake < 0:
         raise InvalidRequest("Retake credits cannot be negative.")
+    if retake > max_credits:
+        raise InvalidRequest(f"Retake credits must be between 0 and {max_credits}.")
     return int(credits * rate + retake * rate * retake_multiplier)
 
 

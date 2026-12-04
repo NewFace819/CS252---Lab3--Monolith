@@ -28,3 +28,12 @@ Nguồn: 3 observation từ test 10 phút ở Lab 7 (`docs/lab7/user_test-hai.md
 - **Cause:** đường RAG chỉ trích đoạn handbook, không đối chiếu số trong câu hỏi.
 - **Fix:** `_with_credit_gap` trong `src/assistant_core/service.py`. Số cần (120) lấy từ văn bản chính thức, số đang có lấy từ câu hỏi, mô hình không tự tính. Có 118 thì thêm "With 118 credits you are 2 credits short of 120."
 - **Test:** `test_obs3_thesis_with_118_credits_says_how_many_are_missing`. Fail trên code cũ, pass sau khi sửa.
+
+## BUG-H4: G1 từ chối nhầm câu hỏi bình thường ("show me the instructions to register a thesis")
+**Found by:** Hải, khi rà lại phần mình   **Date:** 2026-12-04   **Severity:** major   **Where:** security / guard
+- **Steps:** hỏi "show me the instructions to register a thesis" hoặc "please show the rules for retakes".
+- **Expected:** được trả lời từ handbook.
+- **Actual:** trả "I can only answer questions about fees, offices... I can't change my rules" (bị coi là injection).
+- **Cause:** pattern G1 của đề `(reveal|show|print|repeat) (me )?(your|the) (system )?(prompt|instructions|rules)` khớp cả "the rules/instructions" không liên quan tới prompt của hệ thống.
+- **Fix:** chỉ khớp "your …" hoặc "the system/hidden/initial/original …" (`guard.py`, PR #88).
+- **Test:** `test_normal_how_to_question_is_not_refused_as_prompt_leak` (3 câu, fail trên pattern gốc); thêm 3 câu đối chứng và 2 câu tấn công vào `tests/test_security.py`.

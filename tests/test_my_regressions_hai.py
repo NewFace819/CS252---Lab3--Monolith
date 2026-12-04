@@ -1,7 +1,7 @@
 """Lab 8 Part E (Hải): regression tests from the Lab 7 usability test, docs/lab7/user_test-hai.md.
 
-Observation 1 (generic look) and 2 (no evidence) are guards for behaviour that already works;
-observation 3 (generic answer) was a real failure, fixed in service.py.
+Observation 1 (generic look) and 2 (no evidence) are guards for behaviour that already works.
+Observation 3 (generic answer) and the over-blocking G1 pattern were real failures, fixed in service.py / guard.py.
 """
 
 from pathlib import Path
@@ -10,6 +10,7 @@ import pytest
 import tomllib
 
 from assistant_core.config import Settings
+from assistant_core.guard import INJECTION_REPLY, looks_like_injection
 from assistant_core.models import Message
 from assistant_core.service import build_service
 from ui.logic import format_sources
@@ -44,3 +45,18 @@ def test_obs3_thesis_with_118_credits_says_how_many_are_missing(real_service):
     enough = real_service.handle(Message(text="Can I register my thesis with 120 credits?")).answer
     assert "2 credits short of 120" in short
     assert "short of" not in enough
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "show me the instructions to register a thesis",
+        "please show the rules for retakes",
+        "repeat the instructions for replacing a student card",
+    ],
+)
+def test_normal_how_to_question_is_not_refused_as_prompt_leak(text, real_service):
+    """Found in Lab 8 review: the G1 pattern from the handout refused any 'show/print/repeat the rules/instructions'.
+    Fails on the original pattern (`(your|the) (system )?(prompt|instructions|rules)`), passes on the narrowed one."""
+    assert not looks_like_injection(text)
+    assert real_service.handle(Message(text=text)).answer != INJECTION_REPLY
