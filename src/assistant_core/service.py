@@ -17,6 +17,7 @@ from assistant_core.rag.chunker import Chunk, load_folder
 from assistant_core.rag.index import make_index
 from assistant_core.responder import Responder, StubLLMResponder, TemplateResponder
 from assistant_core.router import route
+from assistant_core.splitter import split_questions
 from assistant_core.tools import (
     add_working_days,
     parse_credits,
@@ -61,7 +62,8 @@ class AssistantService:
         if looks_like_injection(msg.text):  # Lab 8: refuse attempts to change the rules, before routing
             response = Response(answer=INJECTION_REPLY, intent=Intent.UNKNOWN, path="abstain")
         else:
-            response = self._dispatch(msg.text)
+            parts = split_questions(msg.text)  # Lab 8 mitigation 3: answer every question in the message
+            response = self._dispatch(msg.text) if len(parts) == 1 else self._dispatch_many(parts)
         log.info(
             "handled",
             extra={
@@ -84,6 +86,22 @@ class AssistantService:
             if office is not None:
                 return Response(answer=f"{office.name}: room {office.room}, open {office.hours}.", intent=intent)
         return self._rule(text)
+
+    def _dispatch_many(self, parts: list[str]) -> Response:
+        """One numbered answer per question; sources merged; degraded / escalate if any part was."""
+        replies = [self._dispatch(p) for p in parts]
+        answer = "\n\n".join(f"{i}. {r.answer}" for i, r in enumerate(replies, 1))
+        sources = list({s.id: s for r in replies for s in r.sources}.values())
+        answered = [r for r in replies if r.path != "abstain"]
+        main = answered[0] if answered else replies[0]
+        return Response(
+            answer=answer,
+            intent=next((r.intent for r in replies if r.intent is not Intent.UNKNOWN), Intent.UNKNOWN),
+            sources=sources,
+            degraded=any(r.degraded for r in replies),
+            escalate=any(r.escalate for r in replies),
+            path=main.path,
+        )
 
     def _fee(self, text: str) -> Response:
         s = self.settings
