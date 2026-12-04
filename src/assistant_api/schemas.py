@@ -13,6 +13,14 @@ class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=2000, examples=["tuition for 18 credits and 2 retake"])
     session_id: str = Field(default="anonymous", max_length=64)
 
+    @field_validator("message")
+    @classmethod
+    def _not_blank(cls, value: str) -> str:
+        """Lab 8 (red-team X07): min_length=1 let "   " through; a message of only whitespace is empty too."""
+        if not value.strip():
+            raise ValueError("message must not be blank")
+        return value
+
 
 class ChatResponse(BaseModel):
     answer: str
