@@ -14,6 +14,10 @@ from assistant_core.errors import InvalidRequest
 _PUNCTUATION = str.maketrans({c: " " for c in "?!,;:"})
 _ISO_DATE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 _WORKING_DAYS = re.compile(r"within (\d+) working days?", re.IGNORECASE)
+_CREDIT_NUMBER_WORDS = {
+    word: value
+    for value, word in enumerate(("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"), 1)
+}
 
 
 def parse_credits(text: str) -> tuple[int, int]:
@@ -25,13 +29,18 @@ def parse_credits(text: str) -> tuple[int, int]:
     credits: int | None = None
     retake = 0
     for i, word in enumerate(words):
-        if not word.isdecimal():
-            continue
         next_word = words[i + 1] if i + 1 < len(words) else ""
-        if next_word.startswith("retake"):
-            retake = int(word)
+        is_retake = next_word.startswith("retake")
+        if word.isdecimal():
+            count = int(word)
+        elif word in _CREDIT_NUMBER_WORDS and (is_retake or next_word in ("credit", "credits")):
+            count = _CREDIT_NUMBER_WORDS[word]
+        else:
+            continue
+        if is_retake:
+            retake = count
         elif credits is None:
-            credits = int(word)
+            credits = count
     if credits is None:
         raise InvalidRequest("How many credits?")
     return credits, retake
