@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from json import JSONDecodeError
 
 import httpx
 
@@ -18,27 +19,6 @@ class ChatResult:
     degraded: bool = False
     request_id: str = ""
     error: str = ""  # human-readable message when ok is False
-
-
-def _valid_chat_payload(data: object) -> bool:
-    """Validate the UI's consumed fields without importing backend models."""
-    if not isinstance(data, dict):
-        return False
-    if not all(isinstance(data.get(key), str) for key in ("answer", "intent", "request_id")):
-        return False
-    if not data["request_id"]:
-        return False
-    sources = data.get("sources", [])
-    if not isinstance(sources, list) or not all(
-        isinstance(source, dict) and all(isinstance(source.get(key), str) for key in ("id", "title"))
-        for source in sources
-    ):
-        return False
-    return (
-        isinstance(data.get("path", ""), str)
-        and isinstance(data.get("escalate", False), bool)
-        and isinstance(data.get("degraded", False), bool)
-    )
 
 
 class AssistantClient:
@@ -63,18 +43,28 @@ class AssistantClient:
             return ChatResult(ok=False, error="Too many questions in a short time. Please wait a minute.")
         if r.status_code != 200:
             return ChatResult(ok=False, error=f"Something went wrong on our side (error {r.status_code}).")
-        invalid_response = "The assistant sent an unreadable response. Please try again."
+        unexpected_response = "The assistant returned an unexpected response. Please try again."
         try:
             d = r.json()
-        except ValueError:
-            return ChatResult(ok=False, error=invalid_response)
-        if not _valid_chat_payload(d):
-            return ChatResult(ok=False, error=invalid_response)
+        except (JSONDecodeError, UnicodeDecodeError):
+            d = None
+        if not isinstance(d, dict) or not all(
+            isinstance(d.get(key), str) for key in ("answer", "intent", "request_id")
+        ):
+            return ChatResult(ok=False, error=unexpected_response)
+        sources = d.get("sources")
+        if sources is None:
+            sources = []
+        if not isinstance(sources, list) or not all(
+            isinstance(source, dict) and all(isinstance(source.get(key), str) for key in ("id", "title"))
+            for source in sources
+        ):
+            return ChatResult(ok=False, error=unexpected_response)
         return ChatResult(
             ok=True,
             answer=d["answer"],
             intent=d["intent"],
-            sources=d.get("sources", []),
+            sources=sources,
             path=d.get("path", ""),
             escalate=d.get("escalate", False),
             degraded=d.get("degraded", False),

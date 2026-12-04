@@ -25,7 +25,7 @@ def parse_credits(text: str) -> tuple[int, int]:
     credits: int | None = None
     retake = 0
     for i, word in enumerate(words):
-        if not word.isdigit():
+        if not word.isdecimal():
             continue
         next_word = words[i + 1] if i + 1 < len(words) else ""
         if next_word.startswith("retake"):
