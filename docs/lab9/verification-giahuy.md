@@ -65,3 +65,10 @@ after Đức Huy's Dockerfile and Thông's CI merge to `main`.
 
 H1 must follow C4 on `main`: a real failing GitHub Actions run, fixed run and both
 screenshots are still pending. No CI failure or Docker-job outcome is fabricated.
+
+PR [#107](https://github.com/NewFace819/CS252---Lab3--Monolith/pull/107) core CI
+passed on both push and pull_request for code commit `a1c4635`:
+[actual check](https://github.com/NewFace819/CS252---Lab3--Monolith/actions/runs/50069753190/job/154361855690).
+This is the existing test-only workflow, not C4's future `docker` job.
+
+![Actual GitHub Checks page for the passing core code](img/ci-core-giahuy.png)
