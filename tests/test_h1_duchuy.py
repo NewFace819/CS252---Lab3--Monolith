@@ -164,4 +164,4 @@ def test_add_working_days_rejects_a_start_that_is_not_a_date(start):
 
 
 def test_one_working_day_after_friday_skips_the_weekend():
-    assert add_working_days(FRI, 1) == SAT
+    assert add_working_days(FRI, 1) == date(2026, 11, 23)
