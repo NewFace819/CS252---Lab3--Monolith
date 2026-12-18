@@ -1,0 +1,3 @@
+NAME                IMAGE                     COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+lab9-giahuy-api-1   study-assistant-api:0.9   "uvicorn assistant_a…"   api       35 seconds ago   Up 34 seconds (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+lab9-giahuy-ui-1    study-assistant-ui:0.9    "streamlit run ui/ap…"   ui        35 seconds ago   Up 27 seconds             0.0.0.0:8501->8501/tcp, [::]:8501->8501/tcp

@@ -9,3 +9,14 @@
 .ruff_cache/
 redteam/report.md
 tests/
+
+# not needed at runtime
+monolith/
+lab0*/
+lab1*/
+docs/
+worksheets/
+api-tests/
+eval/
+.streamlit/secrets.toml
+.github/

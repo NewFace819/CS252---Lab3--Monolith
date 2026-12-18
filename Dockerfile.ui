@@ -6,6 +6,7 @@ WORKDIR /app
 COPY requirements-ui.txt .
 RUN pip install --no-cache-dir -r requirements-ui.txt
 COPY ui/ ui/
+COPY .streamlit/config.toml .streamlit/config.toml
 RUN useradd --create-home appuser
 USER appuser
 ENV ASSISTANT_API_URL=http://api:8000
