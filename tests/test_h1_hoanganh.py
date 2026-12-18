@@ -29,7 +29,7 @@ def client():
 
 
 def test_add_happy_path(client):
-    assert client.post("/add", json={"a": 2, "b": 3.5}).json() == {"sum": 999.0}
+    assert client.post("/add", json={"a": 2, "b": 3.5}).json() == {"sum": 5.5}
 
 
 @pytest.mark.parametrize("body", [{}, {"a": 2}, {"b": 3}])
