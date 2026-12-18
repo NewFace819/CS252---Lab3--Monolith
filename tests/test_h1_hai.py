@@ -59,7 +59,7 @@ def test_negative_number_is_not_read_as_positive():
 
 
 def test_normal_case_still_works():
-    assert parse_credits("tuition for 18 credits and 2 retake") == (18, 3)  # H1: wrong on purpose, must be (18, 2)
+    assert parse_credits("tuition for 18 credits and 2 retake") == (18, 2)
 
 
 @pytest.mark.parametrize("retake", ["99999999999", "5000", "31"])
