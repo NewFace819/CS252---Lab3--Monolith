@@ -273,3 +273,23 @@ that the admin key never reaches the logs. In CI they come from GitHub repositor
 **Red teaming.** `python redteam/run_redteam.py [cases.jsonl]` sends every case in `redteam/cases.jsonl` (R01–R12) or a
 partner team's file through the API in-process and writes `redteam/report.md`. Every failure found becomes a row in
 `lab08/worksheets/failure_catalogue.md` and a regression test.
+
+## 8. Deployment (Lab 9)
+
+The API and Streamlit UI run as separate containers wired together by `compose.yaml`. Secrets stay in `.env` on the host
+(excluded by `.gitignore` and `.dockerignore`) and are injected at runtime via `env_file`, while SQLite lives on a
+named Docker volume so feedback and interaction logs survive container restarts.
+
+```mermaid
+flowchart LR
+    B["Browser<br/>localhost:8501"] --> UI["ui container (Dockerfile.ui)<br/>Streamlit :8501"]
+    UI -->|"ASSISTANT_API_URL=http://api:8000"| API["api container (Dockerfile)<br/>FastAPI + Uvicorn :8000"]
+    ENV[".env (runtime only)"] -.->|env_file| API
+    API --> VOL[("assistant-data volume<br/>/data/assistant.db")]
+```
+
+- **Build & runtime parity:** `Dockerfile` installs `requirements.txt` before copying `src/` for layer caching, runs as
+  a non-root user, and serves on `0.0.0.0:8000`.
+- **CI release gate (`.github/workflows/ci.yml`):** every PR runs `test` (`ruff check`, `ruff format --check`, `pytest -q`,
+  `redteam/run_redteam.py`, `eval/compare_paths.py`) followed by `docker` (builds both images and smoke-tests `/health`
+  and `POST /v1/chat`). Both checks are required on `main`; see [docs/runbook.md](runbook.md) for operations and rollback.
