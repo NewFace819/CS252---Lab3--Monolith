@@ -11,4 +11,4 @@ def test_hello_api_greets_lan():
         response = client.get("/hello/Lan")
 
     assert response.status_code == 200
-    assert response.json() == {"message": "Hello, Minh!"}
+    assert response.json() == {"message": "Hello, Lan!"}
