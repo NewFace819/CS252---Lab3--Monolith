@@ -161,3 +161,7 @@ def test_add_working_days_rejects_non_integer_or_negative_days(days):
 def test_add_working_days_rejects_a_start_that_is_not_a_date(start):
     with pytest.raises(InvalidRequest):
         add_working_days(start, 3)
+
+
+def test_one_working_day_after_friday_skips_the_weekend():
+    assert add_working_days(FRI, 1) == SAT
