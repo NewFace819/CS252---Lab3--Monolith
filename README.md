@@ -132,3 +132,17 @@ cd lab08/practice/<tên> && pytest -q                   # warm-up: 3 bug cài s�
 - Không commit `.env`, `*.db` hay API key.
 
 Phân công và checklist nộp bài: [docs/lab8/README.md](docs/lab8/README.md).
+
+
+## Lab 9 — Containers, CI & Deployment
+
+Đóng gói API và UI bằng Docker, chạy cả hệ thống với Docker Compose và kiểm tra tự động qua GitHub Actions (`test` + `docker`).
+
+```bash
+cp .env.example .env                  # đặt API_ADMIN_KEY và SESSION_SALT
+docker compose up --build             # UI: http://localhost:8501, API: http://localhost:8000/docs
+python scripts/check_lab9.py          # tự kiểm tra Dockerfile, .dockerignore, compose.yaml, ci.yml
+```
+
+- Tài liệu vận hành & rollback: [docs/runbook.md](docs/runbook.md) và [docs/architecture.md §8](docs/architecture.md#8-deployment-lab-9).
+- Phân công và checklist nộp bài: [docs/lab9/README.md](docs/lab9/README.md).
