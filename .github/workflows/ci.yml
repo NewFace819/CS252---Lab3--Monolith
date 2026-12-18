@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
@@ -12,7 +13,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           cache: pip
 
       - name: Install
@@ -24,5 +25,48 @@ jobs:
       - name: Ruff format
         run: ruff format --check .
 
-      - name: Tests
+      - name: Unit and integration tests
         run: pytest -q
+
+      - name: Red-team regression suite
+        env:
+          LLM_PROVIDER: stub
+        run: python redteam/run_redteam.py
+
+      - name: Evaluation (offline stub model)
+        env:
+          LLM_PROVIDER: stub
+        run: python eval/compare_paths.py
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build API image
+        run: docker build -t study-assistant-api:${{ github.sha }} .
+
+      - name: Build UI image
+        run: docker build -f Dockerfile.ui -t study-assistant-ui:${{ github.sha }} .
+
+      - name: Smoke test the API container
+        shell: bash
+        run: |
+          cleanup() {
+            local status=$?
+            if [[ "$status" != 0 ]]; then
+              docker logs lab9-api-smoke || true
+            fi
+            docker rm --force lab9-api-smoke >/dev/null 2>&1 || true
+            return "$status"
+          }
+          trap cleanup EXIT
+          docker run --detach --name lab9-api-smoke -p 127.0.0.1:8000:8000 \
+            -e LLM_PROVIDER=stub study-assistant-api:${{ github.sha }}
+          curl --fail --silent --show-error --retry 20 --retry-all-errors --retry-delay 1 --max-time 3 \
+            http://127.0.0.1:8000/health \
+            | python3 -c 'import json, sys; assert json.load(sys.stdin)["status"] == "ok"'
+          curl --fail --silent --show-error --max-time 10 -X POST http://127.0.0.1:8000/v1/chat \
+            -H 'Content-Type: application/json' -d '{"message":"hi"}' \
+            | python3 -c 'import json, sys; reply = json.load(sys.stdin); assert reply["answer"] and reply["request_id"]'

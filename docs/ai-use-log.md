@@ -2,6 +2,7 @@
 
 | Date | Member | Tool | Scope | Assistance and retained output |
 |---|---|---|---|---|
+| 2026-12-15 | vbthg | OpenAI Codex | Lab 9, issue #103, PR 1 | Dùng Codex hỗ trợ hoàn thành Dockerfile Hello API và workflow CI, kiểm tra pytest/Ruff, chạy thử image trên Docker Engine trong WSL, chụp phản hồi HTTP thật và soạn câu trả lời B.3. |
 | 2026-12-04 | vbthg | OpenAI Codex | Lab 8, issue #84, PR 1 | Dùng Codex hỗ trợ sửa ba lỗi warm-up, cập nhật guard phòng vệ và viết ba regression test. Kiểm tra test fail trước và pass sau khi sửa, rồi chạy pytest và Ruff. Codex cũng hỗ trợ viết và chạy cục bộ X03 (đối chiếu học phí) và X04 (tin nhắn rỗng). |
 | 2026-11-27 | vbthg | OpenAI Codex | Lab 7, issue #67, PR 1 | Dùng Codex hỗ trợ triển khai U1–U4 và L1/L2/F1, chạy pytest và Ruff, kiểm tra D.4 bằng Chrome với API cục bộ, chụp ảnh và ghi lại kết quả thao tác trong checklist. |
 | 2026-12-04 | vbthg | OpenAI Codex | Lab 8, issue #84, PR 2 | H1 kiểm thử `JsonFormatter.format`, hàm Codex hỗ trợ viết ở Lab 3 (issue #2). Bản cũ qua bốn trong năm test và lỗi khi `latency_ms` có kiểu dữ liệu không hỗ trợ JSON. Sau khi kiểm tra kiểu các trường bổ sung trước khi ghi log, cả năm test qua. Codex cũng hỗ trợ sửa BUG-7, kiểm tra giá trị bí mật giả lập và soạn nháp H2. |
