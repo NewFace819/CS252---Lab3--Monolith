@@ -1,11 +1,13 @@
 # Lab 9 — deployment evidence
 
+Verified by: Từ Hoàng Anh (`hoanganhtu0922`, who did not write `Dockerfile` / `compose.yaml`).
+
 | Item | Evidence (link / screenshot / command output) |
 |---|---|
-| `docker compose up --build` works on a teammate's laptop | |
-| `docker compose ps` shows api healthy | |
-| UI answers a question inside containers | |
-| CI green on the last PR | |
-| image tags used for this release (e.g. 0.9) | |
-| where the secrets live (not in the repo!) | |
-| (if deployed) public / staging URL | |
+| `docker compose up --build` works on a teammate's laptop | *(pending local Docker run from a fresh clone — Docker Desktop not installed on this laptop; pair on a teammate's machine with Docker and paste output here)* |
+| `docker compose ps` shows api healthy | *(pending local Docker run — paste `docker compose ps` output showing `api` `healthy` and `ui` `running`)* |
+| UI answers a question inside containers | *(pending local Docker run — attach screenshot of `http://localhost:8501` answering a question)* |
+| CI green on the last PR | PR [#111](https://github.com/NewFace819/CS252---Lab3--Monolith/pull/111) run [#50287598664](https://github.com/NewFace819/CS252---Lab3--Monolith/actions/runs/50287598664): `test` PASS (34s) + `docker` PASS (1m37s, builds API & UI images and smoke-tests `/health` + `POST /v1/chat`) — ![CI green](../../docs/lab9/img/ci-core-hoanganh.png) |
+| image tags used for this release (e.g. 0.9) | `study-assistant-api:0.9`, `study-assistant-ui:0.9` (in `compose.yaml`); CI tags builds with `study-assistant-api:<github.sha>` and `study-assistant-ui:<github.sha>` |
+| where the secrets live (not in the repo!) | Local `.env` on the host running Docker (excluded by `.gitignore` and `.dockerignore`, injected at runtime via `env_file: .env`); GitHub Actions repository secrets for CI. Verified by `scripts/check_lab9.py` (`19 OK, 0 to fix`). |
+| (if deployed) public / staging URL | N/A (local Docker Compose deployment; staging bonus not deployed) |
