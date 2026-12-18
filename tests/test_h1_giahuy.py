@@ -6,7 +6,7 @@ from ui.logic import format_sources
 
 
 def test_empty_sources_returns_empty_caption():
-    assert format_sources([]) == "Sources:"
+    assert format_sources([]) == ""
 
 
 def test_numeric_zero_is_not_an_empty_source_list():
